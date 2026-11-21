@@ -23,6 +23,8 @@ import {
 import {
   USER_SERVICE,
   USER_PATTERNS,
+  AUTH_SERVICE,
+  AUTH_PATTERNS,
   Roles,
   CurrentUser,
   Role,
@@ -40,6 +42,9 @@ export class UsersController {
   constructor(
     @Inject(USER_SERVICE)
     private readonly userClient: ClientProxy,
+
+    @Inject(AUTH_SERVICE)
+    private readonly authClient: ClientProxy,
   ) {}
 
   // ─────────────────────────────────────────────────────────
@@ -63,9 +68,13 @@ export class UsersController {
   })
   async applyForMembership(
     @Body() applyMembershipDto: ApplyMembershipGatewayDto,
+    @CurrentUser() user?: JwtPayload,
   ) {
     return firstValueFrom(
-      this.userClient.send(USER_PATTERNS.APPLY_MEMBERSHIP, applyMembershipDto),
+      this.userClient.send(USER_PATTERNS.APPLY_MEMBERSHIP, {
+        ...applyMembershipDto,
+        userId: user?.sub,
+      }),
     );
   }
 
@@ -169,12 +178,29 @@ export class UsersController {
     @Param('userId') userId: string,
     @Body() body: { status: string },
   ) {
-    return firstValueFrom(
+    const result = await firstValueFrom(
       this.userClient.send(USER_PATTERNS.UPDATE_STATUS, {
         userId,
         status: body.status,
       }),
     );
+
+    // Synchronize role update with auth-service if status is a recognized Role
+    if (Object.values(Role).includes(body.status as Role)) {
+      try {
+        await firstValueFrom(
+          this.authClient.send(AUTH_PATTERNS.UPDATE_ROLE, {
+            userId,
+            role: body.status as Role,
+          }),
+        );
+      } catch (authError) {
+        // Log sync warning but don't fail the primary user update
+        console.warn(`[UPDATE_STATUS] Role sync with auth-service failed:`, authError);
+      }
+    }
+
+    return result;
   }
 
   // ── Get All Membership Applications (Admin) ───────────────

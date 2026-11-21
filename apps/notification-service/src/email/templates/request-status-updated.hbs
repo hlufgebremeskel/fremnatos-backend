@@ -1,0 +1,92 @@
+<html lang='en'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>Request Status Update</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; }
+      .email-wrapper { max-width: 600px; margin: 40px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+      .header-approved { background: linear-gradient(135deg, #27ae60, #2ecc71); padding: 40px 30px; text-align: center; }
+      .header-rejected { background: linear-gradient(135deg, #c0392b, #e74c3c); padding: 40px 30px; text-align: center; }
+      .header-review { background: linear-gradient(135deg, #2980b9, #3498db); padding: 40px 30px; text-align: center; }
+      .email-header h1 { color: #fff; font-size: 24px; margin-bottom: 8px; }
+      .email-header p { color: rgba(255, 255, 255, 0.9); font-size: 14px; }
+      .email-body { padding: 40px 30px; }
+      .email-body p { font-size: 15px; line-height: 1.7; color: #555; margin-bottom: 14px; }
+      .status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; margin-bottom: 20px; }
+      .status-approved { background-color: #e8f8f0; color: #27ae60; }
+      .status-rejected { background-color: #fdeeed; color: #c0392b; }
+      .status-under_review { background-color: #ebf5fb; color: #2980b9; }
+      .details-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0; }
+      .details-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+      .details-label { color: #718096; font-weight: 500; }
+      .details-val { color: #2d3748; font-weight: 600; }
+      .notes-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 4px; font-size: 14px; color: #92400e; }
+      .email-footer { background: #f8fafc; padding: 24px 30px; text-align: center; font-size: 13px; color: #a0aec0; border-top: 1px solid #edf2f7; }
+    </style>
+  </head>
+  <body>
+    <div class='email-wrapper'>
+      {{#if isApproved}}
+        <div class='email-header header-approved'>
+          <h1>Request Approved 🎉</h1>
+          <p>Freminatos Charity Organization</p>
+        </div>
+      {{else if isRejected}}
+        <div class='email-header header-rejected'>
+          <h1>Request Update</h1>
+          <p>Freminatos Charity Organization</p>
+        </div>
+      {{else}}
+        <div class='email-header header-review'>
+          <h1>Request Under Review 👀</h1>
+          <p>Freminatos Charity Organization</p>
+        </div>
+      {{/if}}
+
+      <div class='email-body'>
+        <p>Dear <strong>{{fullName}}</strong>,</p>
+
+        <p>This is an update regarding your <strong>{{requestType}}</strong> submitted to Freminatos Charity Organization.</p>
+
+        <div class='details-card'>
+          <div class='details-row'>
+            <span class='details-label'>Reference ID:</span>
+            <span class='details-val'>#{{referenceId}}</span>
+          </div>
+          <div class='details-row'>
+            <span class='details-label'>Request Type:</span>
+            <span class='details-val'>{{requestType}}</span>
+          </div>
+          <div class='details-row'>
+            <span class='details-label'>Status:</span>
+            <span class='details-val status-badge status-{{status}}'>{{statusLabel}}</span>
+          </div>
+        </div>
+
+        {{#if adminNotes}}
+          <div class='notes-box'>
+            <strong>Note from the Coordination Team:</strong>
+            <p style='margin-top: 5px; margin-bottom: 0;'>{{adminNotes}}</p>
+          </div>
+        {{/if}}
+
+        {{#if isApproved}}
+          <p>Our program officers will contact you shortly with the next operational steps. Thank you for partnering with us to restore dignity and support vulnerable communities in Tigray.</p>
+        {{else if isRejected}}
+          <p>Although we are unable to proceed with this request at this time due to current capacity or alignment constraints, we deeply appreciate your interest and support for our mission.</p>
+        {{else}}
+          <p>Our team is currently evaluating your submission and will provide a final update soon.</p>
+        {{/if}}
+
+        <p>If you have any questions, feel free to reply directly to this email or visit our website.</p>
+      </div>
+
+      <div class='email-footer'>
+        <p>© 2026 Freminatos Charity Organization. Mekelle, Tigray, Ethiopia.</p>
+        <p><a href='{{appUrl}}' style='color: #0d7377; text-decoration: none;'>Visit Official Website</a></p>
+      </div>
+    </div>
+  </body>
+</html>

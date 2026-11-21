@@ -1,1 +1,1 @@
-export class UpdateEventDto {}
+export { UpdateEventDto } from '../update-event.dto';

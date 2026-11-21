@@ -1,1 +1,1 @@
-export class CreateCommentDto {}
+export { CreateCommentDto } from '../create-comment.dto';

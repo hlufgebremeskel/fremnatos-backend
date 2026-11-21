@@ -172,6 +172,55 @@ export class EmailService {
     }
   }
 
+  // ── General Request Status Update (Approved, Rejected, etc.) ───
+  async sendRequestStatusUpdateEmail(data: {
+    email: string;
+    fullName: string;
+    requestType: string;
+    status: string;
+    adminNotes?: string;
+    referenceId: string;
+  }): Promise<void> {
+    const statusLabel =
+      data.status === 'approved'
+        ? 'Approved'
+        : data.status === 'rejected'
+          ? 'Declined'
+          : 'Under Review';
+
+    const subject = `Update on your ${this.formatRequestType(data.requestType)}: ${statusLabel} — Freminatos`;
+
+    try {
+      await this.mailerService.sendMail({
+        to: data.email,
+        subject,
+        template: 'request-status-updated',
+        context: {
+          fullName: data.fullName,
+          email: data.email,
+          requestType: this.formatRequestType(data.requestType),
+          status: data.status,
+          statusLabel,
+          isApproved: data.status === 'approved',
+          isRejected: data.status === 'rejected',
+          isUnderReview: data.status === 'under_review',
+          adminNotes: data.adminNotes || null,
+          referenceId: data.referenceId.substring(0, 8).toUpperCase(),
+          appUrl: this.appUrl,
+        },
+      });
+
+      this.logger.log(
+        `✅ Request status update email (${data.status}) sent to ${data.email}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `❌ Failed to send request status update email to ${data.email}`,
+        error.message,
+      );
+    }
+  }
+
   // ── Private Helpers ────────────────────────────────────────
   private formatRole(role: string): string {
     const roleMap: Record<string, string> = {

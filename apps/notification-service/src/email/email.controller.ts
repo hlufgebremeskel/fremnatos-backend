@@ -80,4 +80,24 @@ export class EmailController {
     );
     await this.emailService.sendRequestReceivedEmail(data);
   }
+
+  // ── General Request Status Updated ────────────────────────
+  @EventPattern(NOTIFICATION_EVENTS.REQUEST_STATUS_UPDATED)
+  async handleRequestStatusUpdated(
+    @Payload()
+    data: {
+      email: string;
+      fullName: string;
+      requestType: string;
+      status: string;
+      adminNotes?: string;
+      referenceId: string;
+    },
+  ) {
+    this.logger.log(
+      `📨 Received request status update event: ` +
+        `${data.status} for ${data.email} (${data.requestType})`,
+    );
+    await this.emailService.sendRequestStatusUpdateEmail(data);
+  }
 }

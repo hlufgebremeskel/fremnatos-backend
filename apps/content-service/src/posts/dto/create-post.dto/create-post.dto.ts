@@ -1,1 +1,1 @@
-export class CreatePostDto {}
+export { CreatePostDto } from '../create-post.dto';

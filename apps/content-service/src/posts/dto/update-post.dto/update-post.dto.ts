@@ -1,1 +1,1 @@
-export class UpdatePostDto {}
+export { UpdatePostDto } from '../update-post.dto';
