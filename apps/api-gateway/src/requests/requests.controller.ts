@@ -27,9 +27,9 @@ import {
   Roles,
   CurrentUser,
   Role,
-  JwtPayload,
   RequestStatus,
 } from '@app/common';
+import type { JwtPayload } from '@app/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { ContactGatewayDto } from './dto/contact-gateway.dto';
@@ -116,6 +116,19 @@ export class RequestsController {
   // ADMIN ROUTES
   // ─────────────────────────────────────────────────────────
 
+  @Get('stats/all')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get aggregated stats for all request types — Admin only',
+  })
+  async getStats() {
+    return firstValueFrom(
+      this.requestsClient.send(REQUESTS_PATTERNS.GET_STATS, {}),
+    );
+  }
+
   @Get(':type')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
@@ -189,19 +202,6 @@ export class RequestsController {
           reviewedBy: admin.sub,
         },
       }),
-    );
-  }
-
-  @Get('stats/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
-  @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Get aggregated stats for all request types — Admin only',
-  })
-  async getStats() {
-    return firstValueFrom(
-      this.requestsClient.send(REQUESTS_PATTERNS.GET_STATS, {}),
     );
   }
 }

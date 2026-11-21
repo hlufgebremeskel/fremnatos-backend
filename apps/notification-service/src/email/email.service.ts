@@ -12,8 +12,10 @@ export class EmailService {
     private readonly mailerService: MailerService,
     private readonly configService: ConfigService,
   ) {
-    this.appUrl = this.configService.get<string>('APP_URL');
-    this.apiUrl = this.configService.get<string>('API_URL');
+    this.appUrl =
+      this.configService.get<string>('APP_URL') ?? 'http://localhost:5173';
+    this.apiUrl =
+      this.configService.get<string>('API_URL') ?? 'http://localhost:3000';
   }
 
   // ── Welcome Email (After Registration) ──────────────────

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { RequestsController } from './requests.controller';
-import { RequestsService } from './requests.service';
+import { RequestsController } from './requests-service.controller';
+import { RequestsService } from './requests-service.service';
 import { ContactModule } from './contact/contact.module';
 import { PartnershipModule } from './partnership/partnership.module';
 import { VolunteerModule } from './volunteer/volunteer.module';

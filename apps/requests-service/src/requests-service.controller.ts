@@ -1,6 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { RequestsService } from './requests.service';
+import { RequestsService } from './requests-service.service';
 import { CreateContactDto } from './contact/dto/create-contact.dto';
 import { CreatePartnershipDto } from './partnership/dto/create-partnership.dto';
 import { CreateVolunteerDto } from './volunteer/dto/create-volunteer.dto';

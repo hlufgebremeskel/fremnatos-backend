@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RequestsModule } from './requests.module';
+import { RequestsModule } from './requests-service.module';
 import { ContactRequest } from './entities/contact-request.entity';
 import { PartnershipRequest } from './entities/partnership-request.entity';
 import { VolunteerRequest } from './entities/volunteer-request.entity';
