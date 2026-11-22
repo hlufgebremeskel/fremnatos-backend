@@ -13,6 +13,13 @@ export * from './dto/pagination.dto';
 export * from './decorators/roles.decorator';
 export * from './decorators/current-user.decorator';
 
+// Guards
+export * from './guards/service-token.guard';
+
 // Constants
 export * from './constants/services.constants';
 export * from './constants/patterns.constants';
+
+// Modules & Services
+export * from './common.module';
+export * from './common.service';

@@ -14,7 +14,7 @@ export class AuthController {
 
   @MessagePattern(AUTH_PATTERNS.REGISTER)
   async register(@Payload() registerDto: RegisterDto) {
-    this.logger.log(`[REGISTER] Received payload: ${JSON.stringify(registerDto)}`);
+    this.logger.log(`[REGISTER] Received registration request for email: ${registerDto.email}`);
     try {
       const result = await this.authService.register(registerDto);
       this.logger.log(`[REGISTER] Success: user ${result.user?.id || 'unknown'} created`);

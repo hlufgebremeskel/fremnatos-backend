@@ -93,7 +93,6 @@ export class AuthService {
         firstName,
         lastName,
       },
-      verificationToken, // returned so notification service can send email
     };
   }
 
@@ -102,8 +101,11 @@ export class AuthService {
     const { email, password } = loginDto;
     this.logger.log(`[login] Login attempt for email: ${email}`);
 
-    // Find the credential
-    const credential = await this.authRepo.findOne({ where: { email } });
+    // Find the credential with password
+    const credential = await this.authRepo.findOne({
+      where: { email },
+      select: ['id', 'email', 'password', 'role', 'isEmailVerified'],
+    });
     if (!credential) {
       this.logger.warn(`[login] No user found for email: ${email}`);
       throw new UnauthorizedException('Invalid email or password');
@@ -151,7 +153,7 @@ export class AuthService {
     this.logger.log(`[logout] User found: ${credential.id}`);
 
     // Invalidate refresh token by setting it to null
-    await this.authRepo.update({ id: userId }, { refreshToken: undefined });
+    await this.authRepo.update({ id: userId }, { refreshToken: null as any });
     this.logger.log(`[logout] Refresh token cleared for user: ${userId}`);
 
     return { message: 'Logged out successfully' };
@@ -307,7 +309,7 @@ export class AuthService {
       { id: credential.id },
       {
         isEmailVerified: true,
-        verificationToken: undefined,
+        verificationToken: null as any,
       },
     );
     this.logger.log(`[verifyEmail] Email verified for user: ${credential.id}`);
@@ -327,8 +329,14 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    // Never return the password or tokens
-    const { password, refreshToken, ...safe } = credential;
+    // Never return the password or sensitive security tokens
+    const {
+      password,
+      refreshToken,
+      verificationToken,
+      passwordResetToken,
+      ...safe
+    } = credential as any;
     this.logger.log(`[getUserById] User found: ${credential.id}`);
     return safe;
   }
