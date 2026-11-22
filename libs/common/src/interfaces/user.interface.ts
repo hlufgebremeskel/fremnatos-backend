@@ -5,4 +5,5 @@ export interface IUser {
   email: string;
   role: Role;
   isEmailVerified: boolean;
+  status?: string;
 }

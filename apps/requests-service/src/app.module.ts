@@ -32,7 +32,7 @@ import { MembershipRequest } from './entities/membership-request.entity';
           FundraiseRequest,
           MembershipRequest,
         ],
-        synchronize: true, // ⚠️ Set false in production
+        synchronize: configService.get<string>('NODE_ENV') !== 'production',
         logging: true,
       }),
     }),

@@ -28,7 +28,7 @@ import { Comment } from './entities/comment.entity';
         password: configService.get<string>('CONTENT_DB_PASS', 'root'),
         database: configService.get<string>('CONTENT_DB_NAME', 'content_db'),
         entities: [Post, Event, Comment],
-        synchronize: true, // ⚠️ In dev
+        synchronize: configService.get<string>('NODE_ENV') !== 'production',
         logging: true,
       }),
     }),

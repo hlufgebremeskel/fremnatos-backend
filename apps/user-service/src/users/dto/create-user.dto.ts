@@ -6,6 +6,7 @@ import {
   MaxLength,
   IsOptional,
 } from 'class-validator';
+import { Role } from '@app/common';
 
 export class CreateUserDto {
   // Must match the AuthCredential ID from auth service
@@ -32,4 +33,7 @@ export class CreateUserDto {
   @IsOptional()
   @IsString()
   city?: string;
+
+  @IsOptional()
+  role?: Role;
 }

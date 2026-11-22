@@ -24,7 +24,7 @@ import { AuthCredential } from './entities/auth-credential.entity';
         password: configService.get<string>('AUTH_DB_PASS'),
         database: configService.get<string>('AUTH_DB_NAME'),
         entities: [AuthCredential],
-        synchronize: true, // ⚠️ Set to false in production
+        synchronize: configService.get<string>('NODE_ENV') !== 'production',
         logging: true,
       }),
     }),

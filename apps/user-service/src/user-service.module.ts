@@ -24,7 +24,7 @@ import { Membership } from './entities/membership.entity';
         password: configService.get<string>('USER_DB_PASS'),
         database: configService.get<string>('USER_DB_NAME'),
         entities: [User, Membership],
-        synchronize: true, // ⚠️ Set false in production
+        synchronize: configService.get<string>('NODE_ENV') !== 'production',
         logging: true,
       }),
     }),

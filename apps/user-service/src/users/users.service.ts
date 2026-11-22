@@ -45,6 +45,8 @@ export class UsersService {
       lastName: createUserDto.lastName,
       phone: createUserDto.phone ?? undefined,
       city: createUserDto.city ?? undefined,
+      role: createUserDto.role ?? Role.MEMBER,
+      status: 'active',
     });
 
     return this.usersRepo.save(user);
@@ -83,7 +85,7 @@ export class UsersService {
     return this.usersRepo.save(user);
   }
 
-  // ── Update Member Status (Admin action) ──────────────────
+  // ── Update Member Status / Role (Admin action) ───────────
   async updateStatus(userId: string, status: string): Promise<User> {
     const user = await this.getProfile(userId);
 
@@ -93,13 +95,22 @@ export class UsersService {
       Role.SUPER_ADMIN,
     ]);
 
-    if (!allowedRoles.has(status)) {
+    const allowedStatuses = new Set<string>([
+      'active',
+      'suspended',
+      'deactivated',
+    ]);
+
+    if (allowedRoles.has(status)) {
+      user.role = status as Role;
+    } else if (allowedStatuses.has(status)) {
+      user.status = status;
+    } else {
       throw new BadRequestException(
-        'Status must be one of: member, admin, super_admin',
+        'Value must be a valid role (member, admin, super_admin) or status (active, suspended, deactivated)',
       );
     }
 
-    user.status = status;
     return this.usersRepo.save(user);
   }
 
@@ -139,15 +150,15 @@ export class UsersService {
     const total = await this.usersRepo.count();
 
     const member = await this.usersRepo.count({
-      where: { status: Role.MEMBER },
+      where: { role: Role.MEMBER },
     });
 
     const admin = await this.usersRepo.count({
-      where: { status: Role.ADMIN },
+      where: { role: Role.ADMIN },
     });
 
     const superAdmin = await this.usersRepo.count({
-      where: { status: Role.SUPER_ADMIN },
+      where: { role: Role.SUPER_ADMIN },
     });
 
     // Count users created this month

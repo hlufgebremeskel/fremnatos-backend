@@ -1,0 +1,60 @@
+services:
+  # ── PostgreSQL Multi-Database Service ───────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: fremnatos-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fremnatos-network
+
+  # ── Redis Cache & Rate Limiting ─────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: fremnatos-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fremnatos-network
+
+  # ── Local SMTP / Mail Server (Mailpit) ──────────────────────
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: fremnatos-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP port
+      - "8025:8025" # Web UI
+    networks:
+      - fremnatos-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  fremnatos-network:
+    driver: bridge

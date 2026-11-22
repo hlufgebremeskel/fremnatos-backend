@@ -42,15 +42,15 @@ export class User {
 
   @Column({
     type: 'enum',
-    enum: [
-      Role.MEMBER,
-      Role.ADMIN,
-      Role.SUPER_ADMIN,
-      'active',
-      'suspended',
-      'deactivated',
-    ],
+    enum: Role,
     default: Role.MEMBER,
+  })
+  role!: Role;
+
+  @Column({
+    type: 'enum',
+    enum: ['active', 'suspended', 'deactivated'],
+    default: 'active',
   })
   status!: string;
 
