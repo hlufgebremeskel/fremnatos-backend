@@ -49,40 +49,50 @@ export class AdminController {
   })
   @ApiResponse({ status: 200, description: 'Dashboard metrics returned' })
   async getDashboard() {
-    const [requestsStats, membershipStats, contentStats] = await Promise.all([
-      firstValueFrom(
-        this.requestsClient
-          .send(REQUESTS_PATTERNS.GET_STATS, {})
-          .pipe(catchError(() => of({ total: 0, pending: 0, breakdown: {} }))),
-      ),
-      firstValueFrom(
-        this.userClient
-          .send(USER_PATTERNS.GET_MEMBERSHIP_STATS, {})
-          .pipe(catchError(() => of({ total: 0, active: 0, pending: 0 }))),
-      ),
-      firstValueFrom(
-        this.contentClient
-          .send(CONTENT_PATTERNS.CONTENT_GET_STATS, {})
-          .pipe(
-            catchError(() =>
-              of({
-                totalPosts: 0,
-                totalEvents: 0,
-                totalComments: 0,
-                totalViews: 0,
-                totalLikes: 0,
-              }),
+    const [requestsStats, userStats, membershipStats, contentStats] =
+      await Promise.all([
+        firstValueFrom(
+          this.requestsClient
+            .send(REQUESTS_PATTERNS.GET_STATS, {})
+            .pipe(catchError(() => of({ total: 0, pending: 0, breakdown: {} }))),
+        ),
+        firstValueFrom(
+          this.userClient
+            .send(USER_PATTERNS.GET_STATS, {})
+            .pipe(catchError(() => of({ total: 0 }))),
+        ),
+        firstValueFrom(
+          this.userClient
+            .send(USER_PATTERNS.GET_MEMBERSHIP_STATS, {})
+            .pipe(catchError(() => of({ total: 0, approved: 0, pending: 0 }))),
+        ),
+        firstValueFrom(
+          this.contentClient
+            .send(CONTENT_PATTERNS.CONTENT_GET_STATS, {})
+            .pipe(
+              catchError(() =>
+                of({
+                  totalPosts: 0,
+                  totalEvents: 0,
+                  totalComments: 0,
+                  totalViews: 0,
+                  totalLikes: 0,
+                }),
+              ),
             ),
-          ),
-      ),
-    ]);
+        ),
+      ]);
 
     return {
       overview: {
         totalIncomingRequests: requestsStats?.total ?? 0,
         pendingIncomingRequests: requestsStats?.pending ?? 0,
         membershipApplications: membershipStats?.total ?? 0,
-        activeMembers: membershipStats?.active ?? 0,
+        activeMembers:
+          userStats?.total ??
+          membershipStats?.active ??
+          membershipStats?.approved ??
+          0,
         totalArticles: contentStats?.totalPosts ?? 0,
         totalEvents: contentStats?.totalEvents ?? 0,
         communityEngagement: {

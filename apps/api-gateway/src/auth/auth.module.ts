@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AuthController } from './auth.controller';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from './guards/optional-jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { AUTH_SERVICE, USER_SERVICE } from '@app/common';
 
@@ -27,7 +28,7 @@ import { AUTH_SERVICE, USER_SERVICE } from '@app/common';
     ]),
   ],
   controllers: [AuthController],
-  providers: [JwtAuthGuard, RolesGuard],
-  exports: [JwtAuthGuard, RolesGuard, ClientsModule],
+  providers: [JwtAuthGuard, OptionalJwtAuthGuard, RolesGuard],
+  exports: [JwtAuthGuard, OptionalJwtAuthGuard, RolesGuard, ClientsModule],
 })
 export class AuthModule {}

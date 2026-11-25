@@ -7,6 +7,14 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+interface RpcServicePayload {
+  __serviceToken?: string;
+  serviceToken?: string;
+  headers?: {
+    authorization?: string;
+  };
+}
+
 @Injectable()
 export class ServiceTokenGuard implements CanActivate {
   private readonly logger = new Logger(ServiceTokenGuard.name);
@@ -20,7 +28,7 @@ export class ServiceTokenGuard implements CanActivate {
     }
 
     const rpc = context.switchToRpc();
-    const data = rpc.getData();
+    const data = rpc.getData<RpcServicePayload | undefined>();
 
     // Check payload metadata or direct property
     const token =
@@ -32,10 +40,15 @@ export class ServiceTokenGuard implements CanActivate {
       // In dev mode allow gracefully with warning, block if strict
       const isProduction =
         this.configService.get<string>('NODE_ENV') === 'production';
-      if (isProduction && !token) {
+      if (isProduction) {
         this.logger.warn('Unauthorized internal RPC invocation blocked.');
-        throw new UnauthorizedException('Invalid or missing service auth token');
+        throw new UnauthorizedException(
+          'Invalid or missing service auth token',
+        );
       }
+      this.logger.warn(
+        'Internal RPC invocation missing valid service token (allowed in non-production mode).',
+      );
     }
 
     return true;

@@ -6,6 +6,7 @@ import {
   USER_SERVICE,
 } from '@app/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Module({
@@ -31,6 +32,6 @@ import { RolesGuard } from '../auth/guards/roles.guard';
     ]),
   ],
   controllers: [UsersController],
-  providers: [JwtAuthGuard, RolesGuard],
+  providers: [JwtAuthGuard, OptionalJwtAuthGuard, RolesGuard],
 })
 export class UsersModule {}

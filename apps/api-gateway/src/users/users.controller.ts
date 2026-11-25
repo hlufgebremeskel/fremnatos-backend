@@ -31,6 +31,7 @@ import {
 } from '@app/common';
 import type { JwtPayload } from '@app/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { UpdateProfileGatewayDto } from './dto/update-profile-gateway.dto';
 import { ApplyMembershipGatewayDto } from './dto/apply-membership-gateway.dto';
@@ -53,6 +54,7 @@ export class UsersController {
 
   // ── Apply for Expert Membership (Public) ──────────────────
   @Post('membership/apply')
+  @UseGuards(OptionalJwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary:
