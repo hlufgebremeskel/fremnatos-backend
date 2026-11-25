@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { RequestsController } from './requests-service.controller';
 import { RequestsService } from './requests-service.service';
@@ -19,14 +20,23 @@ import { NOTIFICATION_SERVICE } from '@app/common';
     MembershipRequestModule,
 
     // Notification client
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: NOTIFICATION_SERVICE,
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3006,
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>(
+              'NOTIFICATION_SERVICE_HOST',
+              'localhost',
+            ),
+            port: Number(
+              configService.get('NOTIFICATION_SERVICE_PORT', 3006),
+            ),
+          },
+        }),
       },
     ]),
   ],

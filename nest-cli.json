@@ -64,8 +64,8 @@
         "tsConfigPath": "apps/notification-service/tsconfig.app.json",
         "assets": [
           {
-            "include": "src/email/templates/**/*",
-            "outDir": "dist/apps/notification-service/email/templates"
+            "include": "email/templates/**/*",
+            "outDir": "dist/apps/notification-service"
           }
         ],
         "watchAssets": true

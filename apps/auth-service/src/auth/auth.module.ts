@@ -29,14 +29,23 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
       }),
     }),
     // Register Notification Service client
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: NOTIFICATION_SERVICE,
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3006,
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>(
+              'NOTIFICATION_SERVICE_HOST',
+              'localhost',
+            ),
+            port: Number(
+              configService.get('NOTIFICATION_SERVICE_PORT', 3006),
+            ),
+          },
+        }),
       },
     ]),
   ],

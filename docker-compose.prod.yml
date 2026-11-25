@@ -1,0 +1,205 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fremnatos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting production containers}
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fremnatos-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: fremnatos-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fremnatos-network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: apps/notification-service/Dockerfile
+    container_name: fremnatos-notification-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3006
+      APP_URL: ${FRONTEND_URL:-http://localhost}
+      API_URL: ${API_URL:-http://localhost:3000}
+      MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST for production SMTP}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-"Fremnatos Charity <noreply@fremnatos.org>"}
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    container_name: fremnatos-auth-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3001
+      AUTH_DB_HOST: postgres
+      AUTH_DB_PORT: 5432
+      AUTH_DB_USER: ${POSTGRES_USER:-postgres}
+      AUTH_DB_PASS: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting production containers}
+      AUTH_DB_NAME: auth_db
+      NOTIFICATION_SERVICE_HOST: notification-service
+      NOTIFICATION_SERVICE_PORT: 3006
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting production containers}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET before starting production containers}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  user-service:
+    build:
+      context: .
+      dockerfile: apps/user-service/Dockerfile
+    container_name: fremnatos-user-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3002
+      USER_DB_HOST: postgres
+      USER_DB_PORT: 5432
+      USER_DB_USER: ${POSTGRES_USER:-postgres}
+      USER_DB_PASS: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting production containers}
+      USER_DB_NAME: user_db
+      NOTIFICATION_SERVICE_HOST: notification-service
+      NOTIFICATION_SERVICE_PORT: 3006
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  content-service:
+    build:
+      context: .
+      dockerfile: apps/content-service/Dockerfile
+    container_name: fremnatos-content-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3003
+      CONTENT_DB_HOST: postgres
+      CONTENT_DB_PORT: 5432
+      CONTENT_DB_USER: ${POSTGRES_USER:-postgres}
+      CONTENT_DB_PASS: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting production containers}
+      CONTENT_DB_NAME: content_db
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  requests-service:
+    build:
+      context: .
+      dockerfile: apps/requests-service/Dockerfile
+    container_name: fremnatos-requests-service
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      notification-service:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3004
+      REQUESTS_DB_HOST: postgres
+      REQUESTS_DB_PORT: 5432
+      REQUESTS_DB_USER: ${POSTGRES_USER:-postgres}
+      REQUESTS_DB_PASS: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting production containers}
+      REQUESTS_DB_NAME: requests_db
+      NOTIFICATION_SERVICE_HOST: notification-service
+      NOTIFICATION_SERVICE_PORT: 3006
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: apps/admin-service/Dockerfile
+    container_name: fremnatos-admin-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TCP_PORT: 3005
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    container_name: fremnatos-api-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - user-service
+      - content-service
+      - requests-service
+      - admin-service
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      API_URL: ${API_URL:-http://localhost:3000}
+      AUTH_SERVICE_HOST: auth-service
+      AUTH_SERVICE_PORT: 3001
+      USER_SERVICE_HOST: user-service
+      USER_SERVICE_PORT: 3002
+      CONTENT_SERVICE_HOST: content-service
+      CONTENT_SERVICE_PORT: 3003
+      REQUESTS_SERVICE_HOST: requests-service
+      REQUESTS_SERVICE_PORT: 3004
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting production containers}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Set JWT_REFRESH_SECRET before starting production containers}
+      SERVICE_AUTH_TOKEN: ${SERVICE_AUTH_TOKEN:?Set SERVICE_AUTH_TOKEN before starting production containers}
+    networks:
+      - fremnatos-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  fremnatos-network:
+    driver: bridge

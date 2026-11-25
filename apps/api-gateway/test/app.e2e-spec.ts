@@ -220,6 +220,16 @@ describe('API Gateway Integration & E2E Flow', () => {
     await app.close();
   });
 
+  it('exposes /api/health liveness endpoint', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
+    expect((res.body as { status: string; service: string }).status).toBe('ok');
+    expect((res.body as { status: string; service: string }).service).toBe(
+      'api-gateway',
+    );
+  });
+
   it('rejects invalid DTO payloads with 400 Bad Request', async () => {
     await request(app.getHttpServer())
       .post('/api/auth/register')

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ContentController } from './content.controller';
 import { CONTENT_SERVICE, AUTH_SERVICE } from '@app/common';
@@ -7,22 +8,30 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: CONTENT_SERVICE,
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3003,
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('CONTENT_SERVICE_HOST', 'localhost'),
+            port: Number(configService.get('CONTENT_SERVICE_PORT', 3003)),
+          },
+        }),
       },
       {
         name: AUTH_SERVICE,
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3001,
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('AUTH_SERVICE_HOST', 'localhost'),
+            port: Number(configService.get('AUTH_SERVICE_PORT', 3001)),
+          },
+        }),
       },
     ]),
   ],

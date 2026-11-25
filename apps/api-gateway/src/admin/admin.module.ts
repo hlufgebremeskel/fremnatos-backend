@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AdminController } from './admin.controller';
 import {
@@ -12,26 +13,57 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: AUTH_SERVICE,
-        transport: Transport.TCP,
-        options: { host: 'localhost', port: 3001 },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('AUTH_SERVICE_HOST', 'localhost'),
+            port: Number(configService.get('AUTH_SERVICE_PORT', 3001)),
+          },
+        }),
       },
       {
         name: USER_SERVICE,
-        transport: Transport.TCP,
-        options: { host: 'localhost', port: 3002 },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('USER_SERVICE_HOST', 'localhost'),
+            port: Number(configService.get('USER_SERVICE_PORT', 3002)),
+          },
+        }),
       },
       {
         name: REQUESTS_SERVICE,
-        transport: Transport.TCP,
-        options: { host: 'localhost', port: 3004 },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>(
+              'REQUESTS_SERVICE_HOST',
+              'localhost',
+            ),
+            port: Number(configService.get('REQUESTS_SERVICE_PORT', 3004)),
+          },
+        }),
       },
       {
         name: CONTENT_SERVICE,
-        transport: Transport.TCP,
-        options: { host: 'localhost', port: 3003 },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('CONTENT_SERVICE_HOST', 'localhost'),
+            port: Number(configService.get('CONTENT_SERVICE_PORT', 3003)),
+          },
+        }),
       },
     ]),
   ],

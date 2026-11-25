@@ -18,5 +18,12 @@ describe('AppController', () => {
     it('should return "Hello World!"', () => {
       expect(appController.getHello()).toBe('Hello World!');
     });
+
+    it('should return gateway health status', () => {
+      const health = appController.getHealth();
+      expect(health.status).toBe('ok');
+      expect(health.service).toBe('api-gateway');
+      expect(typeof health.timestamp).toBe('string');
+    });
   });
 });

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MembershipController } from './membership.controller';
 import { MembershipService } from './membership.service';
@@ -11,14 +12,23 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
   imports: [
     TypeOrmModule.forFeature([Membership, User]),
     // Register Notification Service client
-    ClientsModule.register([
+    ClientsModule.registerAsync([
       {
         name: NOTIFICATION_SERVICE,
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3006,
-        },
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>(
+              'NOTIFICATION_SERVICE_HOST',
+              'localhost',
+            ),
+            port: Number(
+              configService.get('NOTIFICATION_SERVICE_PORT', 3006),
+            ),
+          },
+        }),
       },
     ]),
   ],
