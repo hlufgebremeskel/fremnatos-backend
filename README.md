@@ -58,7 +58,7 @@ cp apps/notification-service/.env.example apps/notification-service/.env
 docker compose up -d
 ```
 
-`init-databases.sh` automatically initializes `auth_db`, `user_db`, `requests_db`, and `content_db`.
+`init-databases.sh` automatically initializes `auth_db`, `user_db`, `requests_db`, and `content_db`. Local development exposes Docker PostgreSQL on host port `5433` (`${POSTGRES_PORT:-5433}:5432`) to avoid conflicts with local Windows PostgreSQL services on `5432`.
 
 ### 4. Start All Services
 
